@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل الدعم الفني</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#14283c;font:17px/1.65 system-ui,sans-serif}header{background:#123447;color:white;padding:3rem 1.3rem 2.5rem}header>div,main{max-width:56rem;margin:auto}h1{margin:0;font-size:clamp(2rem,7vw,3.2rem)}header p{margin:.4rem 0;color:#cde2eb}main{padding:1.3rem}.filters{display:grid;grid-template-columns:2fr 1fr;gap:1rem}label{display:grid;gap:.25rem;font-weight:650}input,select{font:inherit;padding:.65rem;border:1px solid #788f9d;border-radius:.5rem;background:white;color:inherit;width:100%}summary{cursor:pointer;font-weight:700}summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #db8400;outline-offset:3px}details{background:white;border:1px solid #d1dce4;border-radius:.65rem;padding:.9rem 1.1rem;margin:.65rem 0}ol{padding-inline-start:1.5rem}li+li{margin-top:.35rem}small{color:#395b6c} @media(max-width:550px){.filters{grid-template-columns:1fr}}
+</style>
+<header><div><h1>دليل الدعم الفني</h1><p>حلول خطوة بخطوة لمشكلات التطبيقات والأجهزة</p></div></header>
+<main>
+<div class="filters">
+<label>ابحث عن مشكلة<input id="query" type="search" placeholder="مثلاً: البصمة أو رمز التحقق"></label>
+<label>الفئة<select id="category"><option value="">كل الفئات</option><option>الحساب</option><option>الأجهزة</option><option>التطبيق</option></select></label>
+</div>
+<p id="status" role="status"></p><section id="results" aria-label="الحالات"></section>
+<small>الحالات تجريبية. عدّلها لتناسب إجراءات فريقك.</small>
+</main>
+<script>
+const cases = [
+  {title:'تسجيل الخروج بعد تحديث التطبيق',category:'الحساب',keywords:'دخول حساب تحديث',steps:['افتح التطبيق واختر تسجيل الدخول بالحساب الموجود.','تأكد من إدخال معرّف الحساب بالطريقة الموضحة في شاشة الدخول.','إذا استمر الخروج، دوّن وقت المشكلة وإصدار التطبيق وأرسل بلاغًا للدعم.']},
+  {title:'رمز التحقق لم يصل',category:'الحساب',keywords:'رسالة sms otp كود',steps:['راجع رقم الهاتف الظاهر جزئيًا على الشاشة.','انتظر انتهاء عدّاد إعادة الإرسال واطلب رمزًا جديدًا مرة واحدة.','إذا لم يصل، أبلغ الدعم بالوقت وشركة الاتصالات دون مشاركة أي رمز.']},
+  {title:'خيار البصمة لا يظهر',category:'الأجهزة',keywords:'بصمة fingerprint الأمان',steps:['افتح إعدادات الهاتف وتأكد من تسجيل بصمة وعمل قفل الشاشة.','حدّث التطبيق من المتجر الرسمي وافتح إعداداته من جديد.','إذا ظل الخيار غائبًا، أبلغ الدعم بطراز الهاتف وإصدار النظام والتطبيق.']},
+  {title:'التطبيق يعرض خطأ في الاتصال',category:'التطبيق',keywords:'شبكة انترنت اتصال واي فاي',steps:['تحقق من الاتصال بفتح صفحة أخرى في المتصفح.','جرّب شبكة موثوقة أخرى وأعد فتح التطبيق.','إذا تكرر الخطأ، دوّن نصه ووقت ظهوره وارفع البلاغ للدعم.']},
+  {title:'إرفاق صورة لا يعمل',category:'الأجهزة',keywords:'رفع مرفق كاميرا ملفات صورة',steps:['تحقق من أن حجم الصورة وصيغتها ضمن الحدود الموضحة في التطبيق.','راجع أذونات التطبيق إذا كنت تلتقط صورة بالكاميرا.','جرّب صورة تجريبية غير حساسة، وسجّل نص الخطأ إذا تكرر.']}
+];
+const query = document.querySelector('#query');
+const category = document.querySelector('#category');
+const results = document.querySelector('#results');
+const status = document.querySelector('#status');
+
+function normalize(value) {
+  return value.normalize('NFKC').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+}
+
+function render() {
+  const words = normalize(query.value).trim().split(/\s+/).filter(Boolean);
+  const matches = cases.filter(item => {
+    const text = normalize([item.title, item.category, item.keywords, ...item.steps].join(' '));
+    return (!category.value || category.value === item.category)
+      && words.every(word => text.includes(word));
+  });
+  status.textContent = matches.length ? 'عدد الحالات: ' + matches.length : 'ما في حالات مطابقة. جرّب كلمة مختلفة أو غيّر الفئة.';
+  results.replaceChildren(...matches.map(item => {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    const list = document.createElement('ol');
+    summary.textContent = item.title;
+    for (const step of item.steps) {
+      const line = document.createElement('li');
+      line.textContent = step;
+      list.append(line);
+    }
+    details.append(summary, list);
+    return details;
+  }));
+}
+
+query.addEventListener('input', render);
+category.addEventListener('change', render);
+render();
+</script>
+</html>
